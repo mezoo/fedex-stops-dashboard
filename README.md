@@ -123,7 +123,7 @@ Si un rapport du même jour est renvoyé (version corrigée), ses lignes **rempl
 ### Particularités du PDF
 
 - Il contient du **texte caché en blanc** (`##`, colonne N, « OUI », un total). Le parser l'ignore et ne lit que le texte visible.
-- Le total caché est stocké dans `total_fichier`. Sur le rapport du 30/11/2026, il vaut **367** alors que la somme visible fait **417**. Il faut demander au client à quoi correspond ce total avant de l'afficher.
+- Le total caché est stocké dans `total_fichier` (et l'écart dans `resume_jour.ecart`), mais **il n'est pas fiable** : il vaut **367** sur le rapport du 30/11/2026 (somme visible 417) comme sur celui du 11/12/2026 (somme visible 461). C'est une valeur figée du modèle FedEx, donc aucun avertissement n'est affiché dans les logs. La somme visible fait foi.
 - Les cases vides sont notées `statut = vide` et `nb_stops` reste vide (pas 0). Ça se change dans `lignes_donnees()` si le client préfère 0.
 
 ---

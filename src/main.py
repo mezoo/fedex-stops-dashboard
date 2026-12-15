@@ -167,8 +167,6 @@ def afficher(r: Rapport) -> None:
     print(f"  {r.jour} {r.site} : {len(r.routes)} routes, {r.routes_actives} actives, "
           f"total {r.total_stops} = {r.total_par_type('L')} livraisons + {r.total_par_type('R')} ramassages "
           f"(fichier : {r.total_fichier})")
-    if r.total_fichier is not None and r.total_fichier != r.total_stops:
-        print(f"  ⚠ écart entre total visible et total du fichier : {r.total_stops - r.total_fichier}")
 
 
 def main() -> None:
