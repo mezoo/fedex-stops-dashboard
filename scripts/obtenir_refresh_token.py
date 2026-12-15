@@ -16,6 +16,9 @@ SCOPES = ["https://www.googleapis.com/auth/gmail.readonly"]
 
 
 def main() -> None:
+    # Console Windows (cp1252) : ne jamais planter sur un caractère non affichable,
+    # sinon le refresh token obtenu est perdu.
+    sys.stdout.reconfigure(errors="replace")
     if len(sys.argv) != 2:
         sys.exit(__doc__)
     flow = InstalledAppFlow.from_client_secrets_file(sys.argv[1], SCOPES)
@@ -24,9 +27,10 @@ def main() -> None:
     if not creds.refresh_token:
         sys.exit("Aucun refresh token reçu. Révoquez l'accès sur myaccount.google.com/permissions et relancez.")
 
-    client = json.load(open(sys.argv[1]))
+    with open(sys.argv[1], encoding="utf-8") as f:
+        client = json.load(f)
     client = client.get("installed") or client.get("web")
-    print("\nÀ copier dans GitHub → Settings → Secrets and variables → Actions :\n")
+    print("\nA copier dans GitHub > Settings > Secrets and variables > Actions :\n")
     print(f"GMAIL_CLIENT_ID      = {client['client_id']}")
     print(f"GMAIL_CLIENT_SECRET  = {client['client_secret']}")
     print(f"GMAIL_REFRESH_TOKEN  = {creds.refresh_token}")
