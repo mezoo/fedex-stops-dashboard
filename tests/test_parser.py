@@ -52,6 +52,17 @@ class FauxOnglet:
     def update(self, range_name, values):
         self.maj = (range_name, values)
 
+    def delete_rows(self, idx):
+        del self.lignes[idx - 1]
+
+
+def test_remplacer_jour_par_site():
+    """Deux sites le même jour (ex. un mail avec plusieurs rapports) : chacun ne remplace que le sien."""
+    from main import remplacer_jour
+    ws = FauxOnglet([["date", "site", "x"], ["2026-12-11", "ROUEN", 1], ["2026-12-11", "CAEN", 2], ["2026-12-10", "ROUEN", 3]])
+    remplacer_jour(ws, "2026-12-11", "ROUEN", [["2026-12-11", "ROUEN", 9]])
+    assert ws.lignes[1:] == [["2026-12-11", "CAEN", 2], ["2026-12-10", "ROUEN", 3], ["2026-12-11", "ROUEN", 9]]
+
 
 def test_noms_livreurs():
     from main import ajouter_livreurs_inconnus, lire_noms, rafraichir_noms

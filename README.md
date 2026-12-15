@@ -79,7 +79,8 @@ Dans Settings → Secrets and variables → Actions :
 | Secret | `GMAIL_REFRESH_TOKEN` | affiché par le script de l'étape 2c |
 | Secret | `GOOGLE_SERVICE_ACCOUNT_JSON` | contenu complet du fichier JSON |
 | Variable | `SHEET_ID` | ID du Google Sheet |
-| Variable | `SENDER_FILTER` | adresse de l'expéditeur des rapports (recommandé) |
+| Variable | `SENDER_FILTER` | expéditeur des mails à lire : adresse, domaine (`fedex.com`) ou liste Gmail `{a@x.com b@y.com}` (recommandé) |
+| Variable | `EML_SENDER_FILTER` | optionnel : pour les rapports reçus **dans des mails joints** (`.eml`), expéditeurs acceptés de ces mails joints, séparés par des virgules (ex. `fedex.com,rapports@x.fr`). Vide = tous |
 | Variable | `ATTACHMENT_PATTERN` | optionnel, regex du nom du PDF (défaut `Synth.*Stops`) |
 | Variable | `MAX_AGE_DAYS` | optionnel, alerte si pas de rapport depuis N jours (défaut 4, 0 = off) |
 
@@ -119,6 +120,14 @@ Chaque nouvel ID rencontré y est ajouté automatiquement, avec un nom vide. Dè
 `date | site | total_stops | total_livraison | total_ramassage | livreurs_actifs | routes_actives | routes_total | total_fichier | ecart | maj_le`
 
 Si un rapport du même jour est renvoyé (version corrigée), ses lignes **remplacent** les anciennes.
+
+### Rapports dans des mails joints
+
+Un mail peut contenir plusieurs mails en pièce jointe (`.eml`, « transférer en tant que pièce jointe »), chacun avec son rapport FedEx. Le script lit le mail complet et récupère :
+- les PDF joints directement au mail ;
+- les PDF des mails joints, à n'importe quelle profondeur, si l'expéditeur du mail joint passe `EML_SENDER_FILTER`.
+
+Un même PDF présent deux fois n'est importé qu'une fois. Les rapports sont rangés par **date + site** : deux sites le même jour ne s'écrasent pas, et un rapport renvoyé pour le même jour et le même site remplace l'ancien.
 
 ### Particularités du PDF
 

@@ -5,6 +5,8 @@ Variables d'environnement (GitHub Secrets / Variables) :
   GMAIL_CLIENT_SECRET   secret de ce client OAuth
   GMAIL_REFRESH_TOKEN   obtenu une fois avec scripts/obtenir_refresh_token.py
   SENDER_FILTER         expéditeur des mails FedEx (optionnel mais recommandé)
+  EML_SENDER_FILTER     pour les mails joints (.eml) : expéditeurs acceptés, séparés par des
+                        virgules, ex. "fedex.com,rapports@x.fr" (optionnel, vide = tous)
   ATTACHMENT_PATTERN    regex sur le nom de la pièce jointe (défaut: Synth.*Stops)
   SHEET_ID              identifiant du Google Sheet
   GOOGLE_SERVICE_ACCOUNT_JSON  contenu JSON de la clé du compte de service
@@ -57,8 +59,9 @@ def recuperer_pdfs(dossier: Path, deja_traites: set[str]) -> list[tuple[str, Pat
     motif = re.compile(env("ATTACHMENT_PATTERN", r"Synth.*Stops", requis=False), re.I)
     jours = int(env("LOOKBACK_DAYS", "7", requis=False))
     requete = construire_requete(env("SENDER_FILTER", requis=False), jours)
+    filtres_eml = env("EML_SENDER_FILTER", requis=False).split(",")
     print(f"Recherche Gmail : {requete}")
-    resultats = telecharger_pdfs(s, requete, motif, dossier, deja_traites)
+    resultats = telecharger_pdfs(s, requete, motif, dossier, deja_traites, filtres_eml)
     print(f"{len(resultats)} nouveau(x) PDF trouvé(s)")
     return resultats
 
@@ -137,10 +140,14 @@ def ligne_resume(r: Rapport) -> list:
             datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")]
 
 
-def remplacer_jour(ws, jour: str, nouvelles: list[list]) -> None:
-    """Supprime les lignes existantes de ce jour (fichier corrigé renvoyé) puis ajoute."""
-    valeurs = ws.col_values(1)
-    a_supprimer = [i + 1 for i, v in enumerate(valeurs) if i > 0 and v == jour]
+def remplacer_jour(ws, jour: str, site: str, nouvelles: list[list]) -> None:
+    """Supprime les lignes existantes de ce jour et de ce site (fichier corrigé renvoyé) puis ajoute.
+
+    Clé date + site : un mail peut contenir les rapports de plusieurs sites pour le même jour.
+    """
+    dates, sites = ws.col_values(1), ws.col_values(2)
+    a_supprimer = [i + 1 for i, v in enumerate(dates)
+                   if i > 0 and v == jour and (sites[i] if i < len(sites) else "") == site]
     for idx in reversed(a_supprimer):
         ws.delete_rows(idx)
     if nouvelles:
@@ -203,9 +210,9 @@ def main() -> None:
             for mid, chemin, r in rapports:
                 jour = r.jour.isoformat()
                 ajouter_livreurs_inconnus(onglets[ONGLET_LIVREURS], noms, list(r.par_livreur()))
-                remplacer_jour(onglets[ONGLET_DONNEES], jour, lignes_donnees(r, mid))
-                remplacer_jour(onglets[ONGLET_PERF], jour, lignes_perf(r, noms))
-                remplacer_jour(onglets[ONGLET_RESUME], jour, [ligne_resume(r)])
+                remplacer_jour(onglets[ONGLET_DONNEES], jour, r.site, lignes_donnees(r, mid))
+                remplacer_jour(onglets[ONGLET_PERF], jour, r.site, lignes_perf(r, noms))
+                remplacer_jour(onglets[ONGLET_RESUME], jour, r.site, [ligne_resume(r)])
                 onglets[ONGLET_TRAITES].append_row(
                     [mid, chemin.name, jour, datetime.now(timezone.utc).isoformat(timespec="seconds")])
             rafraichir_noms(onglets[ONGLET_PERF], noms)
