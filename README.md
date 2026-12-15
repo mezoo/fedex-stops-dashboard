@@ -25,11 +25,20 @@ Le même projet sert pour la lecture Gmail (étape 2) et pour l'écriture dans S
 
 ### 2. Accès Gmail en OAuth (lecture seule)
 
-**a. Écran de consentement** (API et services → Écran de consentement OAuth / Google Auth Platform)
-- Type d'utilisateur : **Externe**, car c'est un compte Gmail personnel.
-- Nom de l'application : par exemple « Import stops FedEx ». Mettez l'adresse du client en contact.
-- Champs d'application (scopes) : ajoutez `https://www.googleapis.com/auth/gmail.readonly`.
-- **Statut de publication : passez en « En production »** (bouton *Publier l'application*).
+**a. Écran de consentement** (menu de gauche → **Google Auth Platform**)
+
+Dans la console actuelle, ces réglages sont répartis sur trois pages de Google Auth Platform :
+
+- **Branding** (ou assistant de démarrage *Commencer*) :
+  - Nom de l'application : par exemple « Import stops FedEx ». Mettez l'adresse du client en contact.
+  - Type d'utilisateur : **Externe**, car c'est un compte Gmail personnel.
+- **Accès aux données** → *Ajouter ou supprimer des champs d'application* :
+  - Filtrez sur `gmail.readonly` et cochez `https://www.googleapis.com/auth/gmail.readonly`.
+  - S'il n'apparaît pas dans la liste, collez-le dans *Ajouter manuellement des champs d'application* → *Ajouter au tableau*.
+  - Cliquez sur *Mettre à jour*, puis sur *Enregistrer*.
+  - Si le scope reste introuvable, vérifiez que la **Gmail API** est bien activée (étape 1).
+  - Cette déclaration n'est pas bloquante : le script de l'étape c demande lui-même ce scope au moment de l'autorisation.
+- **Audience** → **Statut de publication : passez en « En production »** (bouton *Publier l'application*).
   > ⚠️ En mode « Test », le refresh token **expire au bout de 7 jours**. En production, il n'expire pas.
   > L'application n'étant pas vérifiée par Google, un écran « Google n'a pas validé cette application » s'affichera au moment de l'autorisation : cliquez sur *Paramètres avancés* → *Accéder à …*. Aucune vérification n'est nécessaire pour un usage interne.
 
