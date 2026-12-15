@@ -1,0 +1,5 @@
+pdfplumber==0.11.*
+gspread==6.*
+google-auth>=2.29
+requests>=2.31
+pytest>=8
